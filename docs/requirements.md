@@ -69,7 +69,7 @@ Tests are named by file: `orders` means `test/orders.test.ts`. "Browser" means t
 | NFR-21, 22, 45–47 | Backups | Done | Hourly, encrypted, restored daily as a test. Copying them to another place is up to you |
 | NFR-24–26 | Growth | Done | Any number of web programs and workers. PostgreSQL is one server, which can grow for a long time |
 | NFR-27 | CDN | Partly | Photos have permanent names and may be kept by a CDN. Setting one up is left to you |
-| NFR-29–35 | Maintainable code | Done | Strict TypeScript, one module for each subject, tests, OpenAPI at `/api/v1/openapi.json`, monthly updates by Dependabot |
+| NFR-29–35 | Maintainable code | Done | Strict TypeScript, one module for each subject, tests, OpenAPI at `/api/v1/openapi.json`, a security check of the dependencies on every change, and monthly updates as in operations.md |
 | NFR-36, 37, 39, 40 | Devices, messages, short checkout | Done | 34 pages at three widths from 360 px, checked for overflow; one checkout page |
 | NFR-38 | WCAG 2.2 AA | Partly | Labels, contrast, keyboard focus and reduced motion are built in; labels and contrast were checked by script. Nobody has tested it with a screen reader yet |
 | NFR-41 | Browsers | Partly | Tested in Edge. Uses only features that Chrome, Firefox and Safari also have, but wasn't tried there |

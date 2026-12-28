@@ -71,7 +71,7 @@ dead server can't report itself.
 | --- | --- |
 | Daily | Alerts; orders waiting for payment; failed refunds; errors in the log |
 | Weekly | Stock list and low stock; open questions and returns; the log; slow requests |
-| Monthly | Merge the dependency updates; `docker compose pull` and update; pay and refund a small test order; look through reports; `SELECT file, checked_at FROM backups ORDER BY id DESC LIMIT 40` |
+| Monthly | `npm outdated`, `npm update`, `npm test`; `docker compose pull` and update; pay and refund a small test order; look through reports; `SELECT file, checked_at FROM backups ORDER BY id DESC LIMIT 40` |
 | Every few months | Restore a backup on another machine and measure how long it takes; who has which role; a security check by someone outside; rerun the load test with your number of products |
 
 ## Secrets
