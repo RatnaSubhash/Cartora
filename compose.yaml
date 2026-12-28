@@ -72,6 +72,7 @@ services:
   loki:
     image: grafana/loki:latest
     restart: unless-stopped
+    command: ["-config.file=/etc/loki/local-config.yaml", "-compactor.retention-enabled=true", "-compactor.delete-request-store=filesystem", "-store.retention=30d"]
     volumes: ["logs:/loki"]
   grafana:
     image: grafana/grafana:latest

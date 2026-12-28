@@ -105,4 +105,4 @@ Pay on delivery, credit notes, more than one return for an order, several wareho
 ## Licence
 
 [MIT](LICENSE). The products are invented and not for sale. Photos are from [Unsplash](https://unsplash.com/license), and brands visible in
-them belong to their owners.
+them have no connection to this project. The fonts, Playfair Display and Jost, are under the [SIL Open Font License](web/fonts).
