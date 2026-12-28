@@ -1,4 +1,4 @@
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PHOTO_DIR=/data/photos
 COPY package.json package-lock.json ./
