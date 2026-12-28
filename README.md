@@ -1,5 +1,7 @@
 # Cartora
 
+[![CI](https://github.com/RatnaSubhash/Cartora/actions/workflows/ci.yml/badge.svg)](https://github.com/RatnaSubhash/Cartora/actions/workflows/ci.yml)
+
 An online shop and company website for an Indian retailer: catalogue, bag, checkout with UPI, cards and net banking, GST invoices,
 stock, delivery, returns, support, and a back office with roles and reports. It was built from a written specification of 137
 functional and quality requirements and 15 business rules; [docs/requirements.md](docs/requirements.md) goes through all of them and says what is still open.
@@ -11,6 +13,8 @@ functional and quality requirements and 15 business rules; [docs/requirements.md
 You need [Node.js](https://nodejs.org) 24.7 or newer, and nothing else.
 
 ```sh
+git clone https://github.com/RatnaSubhash/Cartora.git
+cd Cartora
 npm install
 npm run demo
 ```
