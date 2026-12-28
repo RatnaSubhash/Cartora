@@ -1,0 +1,42 @@
+groups:
+  - name: cartora
+    rules:
+      - alert: ShopDown
+        expr: (sum(up{job="web"}) or vector(0)) == 0
+        for: 1m
+        labels: { severity: urgent }
+        annotations: { summary: "No web program answers. Customers can't use the shop." }
+      - alert: WorkerStopped
+        expr: (max(worker_last_run_seconds{job="worker"}) or vector(0)) < time() - 300
+        for: 2m
+        labels: { severity: urgent }
+        annotations: { summary: "Background work stands still: messages, refunds and late payments wait." }
+      - alert: ManyErrors
+        expr: sum(rate(http_request_seconds_count{status=~"5.."}[5m])) / sum(rate(http_request_seconds_count[5m])) > 0.02
+        for: 5m
+        labels: { severity: urgent }
+        annotations: { summary: "More than 2% of requests fail." }
+      - alert: Slow
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_seconds_bucket{route!="other"}[5m]))) > 0.5
+        for: 10m
+        labels: { severity: soon }
+        annotations: { summary: "The slowest 5% of requests take over 500 ms." }
+      - alert: PaymentsFailing
+        expr: sum(increase(payments_total{status="failed"}[30m])) > 5 and sum(increase(payments_total{status="failed"}[30m])) > sum(increase(payments_total{status="captured"}[30m]))
+        for: 5m
+        labels: { severity: urgent }
+        annotations: { summary: "More payments fail than succeed. Check the gateway's status page." }
+      - alert: JobsGivenUp
+        expr: max(jobs_failed) > 0
+        labels: { severity: soon }
+        annotations: { summary: "A message or refund failed after all tries. See the jobs table and the log." }
+      - alert: JobsWaiting
+        expr: max(jobs_waiting) > 100
+        for: 10m
+        labels: { severity: soon }
+        annotations: { summary: "Background work can't keep up. Start another worker." }
+      - alert: BackupOld
+        expr: max(backup_last_seconds) < time() - 5400
+        for: 10m
+        labels: { severity: urgent }
+        annotations: { summary: "The last backup is over 90 minutes old. More than an hour of orders could be lost." }

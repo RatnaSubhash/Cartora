@@ -1,0 +1,83 @@
+# The whole shop on one server: docker compose up -d --build
+# More visitors: docker compose up -d --scale web=4
+# A second copy for trying things out: docker compose -p staging --env-file .env.staging up -d
+name: cartora
+x-shop: &shop
+  build: .
+  image: cartora
+  restart: unless-stopped
+  environment: &settings
+    DATABASE_URL: postgres://postgres:${DB_PASSWORD:?}@db/cartora
+    REDIS_URL: redis://redis
+    LOKI_URL: http://loki:3100
+    HTTPS: "1"
+    PROXIES: "1"
+    APP_SECRET: ${APP_SECRET:?}
+    RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:?}
+    RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:?}
+    RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:?}
+    SMTP_URL: ${SMTP_URL:-}
+    MAIL_FROM: ${MAIL_FROM:-}
+    SMS_URL: ${SMS_URL:-}
+    SMS_TOKEN: ${SMS_TOKEN:-}
+    S3_URL: ${S3_URL:-}
+    S3_KEY_ID: ${S3_KEY_ID:-}
+    S3_SECRET: ${S3_SECRET:-}
+    S3_REGION: ${S3_REGION:-}
+    METRICS_TOKEN: ${METRICS_TOKEN:?}
+  volumes: ["photos:/data/photos"]
+  stop_grace_period: 30s
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  web:
+    <<: *shop
+    command: ["node", "server/main.ts", "--web"]
+  worker:
+    <<: *shop
+    command: ["node", "server/main.ts", "--worker"]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment: { SITE: "${SITE:?}" }
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    volumes: ["./ops/Caddyfile:/etc/caddy/Caddyfile:ro", "certificates:/data"]
+    depends_on: [web]
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_PASSWORD: "${DB_PASSWORD:?}", POSTGRES_DB: cartora }
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-d", "cartora", "-h", "127.0.0.1"], interval: 3s, retries: 20 }
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+  backup:
+    build: { context: ops, dockerfile: backup.Dockerfile }
+    image: cartora-backup
+    restart: unless-stopped
+    environment: { DATABASE_URL: "postgres://postgres:${DB_PASSWORD:?}@db/cartora", BACKUP_KEY: "${BACKUP_KEY:?}" }
+    volumes: ["${BACKUP_DIR:-./backups}:/backups", "photos:/photos"]
+    depends_on:
+      web: { condition: service_healthy }
+  # ---- watching it --------------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    entrypoint: ["sh", "-c", "printf %s \"$$METRICS_TOKEN\" > /tmp/token && exec prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=30d"]
+    environment: { METRICS_TOKEN: "${METRICS_TOKEN:?}" }
+    volumes: ["./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./ops/alerts.yml:/etc/prometheus/alerts.yml:ro", "measurements:/prometheus"]
+  loki:
+    image: grafana/loki:latest
+    restart: unless-stopped
+    volumes: ["logs:/loki"]
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    environment: { GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:?}", GF_ANALYTICS_REPORTING_ENABLED: "false" }
+    # Only on this server. From elsewhere: ssh -L 3001:localhost:3001 your-server
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3001}:3000"]
+    volumes: ["./ops/grafana/provisioning.yml:/etc/grafana/provisioning/datasources/cartora.yml:ro", "./ops/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/cartora.yml:ro", "./ops/grafana/shop.json:/dashboards/shop.json:ro", "grafana:/var/lib/grafana"]
+volumes: { database: {}, photos: {}, certificates: {}, measurements: {}, logs: {}, grafana: {} }

@@ -1,0 +1,8 @@
+{$SITE} {
+	encode zstd gzip
+	respond /metrics 404
+	reverse_proxy {
+		dynamic a web 3000
+		lb_try_duration 5s
+	}
+}

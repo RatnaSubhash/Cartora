@@ -1,0 +1,11 @@
+global: { scrape_interval: 15s, evaluation_interval: 15s }
+rule_files: [alerts.yml]
+# Add an Alertmanager here to be told by mail or phone; Grafana and Prometheus show the alerts either way.
+# alerting: { alertmanagers: [{ static_configs: [{ targets: ["alertmanager:9093"] }] }] }
+scrape_configs:
+  - job_name: web
+    authorization: { credentials_file: /tmp/token }
+    dns_sd_configs: [{ names: [web], type: A, port: 3000, refresh_interval: 15s }]
+  - job_name: worker
+    authorization: { credentials_file: /tmp/token }
+    dns_sd_configs: [{ names: [worker], type: A, port: 3000, refresh_interval: 15s }]
